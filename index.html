@@ -290,6 +290,62 @@ nav b{font-size:19px}
   </p>
 
 </section>
+  <div id="accounts" class="section-head">
+  <h2>Trading Accounts</h2>
+  <span class="muted">Unlimited accounts</span>
+</div>
+
+<section class="card">
+  <h3>Add Trading Account</h3>
+
+  <div class="field">
+    <label>Account name</label>
+    <input id="accountName" placeholder="e.g. My Personal Account">
+  </div>
+
+  <div class="field">
+    <label>Account type</label>
+    <select id="accountType">
+      <option value="Personal">Personal</option>
+      <option value="Challenge">Prop Firm Challenge</option>
+      <option value="Funded">Funded Account</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Broker / Prop Firm</label>
+    <input id="accountFirm" placeholder="Enter broker or firm">
+  </div>
+
+  <div class="field">
+    <label>Starting balance</label>
+    <input id="accountBalance" type="number" min="0" step="any">
+  </div>
+
+  <div class="field">
+    <label>Currency</label>
+    <select id="accountCurrency">
+      <option value="USD">USD</option>
+      <option value="EUR">EUR</option>
+      <option value="GBP">GBP</option>
+      <option value="KES">KES</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Risk per trade (%)</label>
+    <input id="accountRisk" type="number" min="0.01" max="100" step="any" value="1">
+  </div>
+
+  <button type="button" onclick="addAccount()">
+    Add Account
+  </button>
+</section>
+
+<section class="card" id="accountList">
+  <h3>Your Accounts</h3>
+  <p class="empty">No accounts added yet.</p>
+</section>
 </main>
 
 <nav>
@@ -297,6 +353,7 @@ nav b{font-size:19px}
   <button onclick="toggleForm()"><b>＋</b>Journal</button>
   <button onclick="showStats()"><b>◷</b>Analytics</button>
   <button onclick="showInfo()"><b>⚙</b>Settings</button>
+  <a href="#accounts">Accounts</a>
 </nav>
 
 <script>
@@ -435,6 +492,83 @@ render();
   document.getElementById("riskReward").textContent =
     rr.toFixed(2) + ":1";
   }
+  function addAccount() {
+  const name = document.getElementById("accountName").value.trim();
+  const type = document.getElementById("accountType").value;
+  const firm = document.getElementById("accountFirm").value.trim();
+  const balance = Number(document.getElementById("accountBalance").value);
+  const currency = document.getElementById("accountCurrency").value;
+  const risk = Number(document.getElementById("accountRisk").value);
+
+  if (!name || !balance || balance <= 0 || !risk || risk <= 0 || risk > 100) {
+    alert("Please enter a valid account name, balance and risk percentage.");
+    return;
+  }
+
+  const accounts = JSON.parse(localStorage.getItem("tradireAccounts") || "[]");
+
+  accounts.push({
+    id: Date.now(),
+    name: name,
+    type: type,
+    firm: firm,
+    startingBalance: balance,
+    currency: currency,
+    risk: risk
+  });
+
+  localStorage.setItem("tradireAccounts", JSON.stringify(accounts));
+
+  document.getElementById("accountName").value = "";
+  document.getElementById("accountFirm").value = "";
+  document.getElementById("accountBalance").value = "";
+
+  renderAccounts();
+  alert("Account added successfully!");
+}
+
+function renderAccounts() {
+  const accounts = JSON.parse(localStorage.getItem("tradireAccounts") || "[]");
+  const list = document.getElementById("accountList");
+
+  list.innerHTML = "<h3>Your Accounts</h3>";
+
+  if (accounts.length === 0) {
+    list.innerHTML += '<p class="empty">No accounts added yet.</p>';
+    return;
+  }
+
+  accounts.forEach(account => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      account.name + " | " + account.type +
+      " | " + account.currency + " " +
+      account.startingBalance.toLocaleString() +
+      " | Risk: " + account.risk + "%" +
+      (account.firm ? " | " + account.firm : "");
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Delete Account";
+    removeButton.type = "button";
+
+    removeButton.onclick = function() {
+      if (!confirm("Delete this account?")) return;
+
+      const updated = accounts.filter(item => item.id !== account.id);
+      localStorage.setItem("tradireAccounts", JSON.stringify(updated));
+      renderAccounts();
+    };
+
+    card.appendChild(details);
+    card.appendChild(removeButton);
+    list.appendChild(card);
+  });
+}
+
+renderAccounts();
 </script>
 
 
