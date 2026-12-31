@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10151d">
+<title>TRADIRE | Trading Journal</title>
+<style>
+:root {
+  --bg:#10151d;
+  --panel:#192330;
+  --panel2:#202d3c;
+  --blue:#438cff;
+  --text:#edf3fc;
+  --muted:#91a0b3;
+  --green:#35c995;
+  --red:#f0717d;
+  --border:#2b3949;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;padding-bottom:85px
+}
+header{
+  padding:22px 18px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border)
+}
+.logo{font-size:25px;font-weight:800;letter-spacing:3px}
+.logo span{color:var(--blue)}
+.sub{font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:1px}
+.account{font-size:12px;color:var(--muted)}
+main{padding:18px;max-width:1000px;margin:auto}
+h2{font-size:20px;margin:8px 0 5px}
+.muted{color:var(--muted);font-size:13px}
+select,input,button{
+  font:inherit;border-radius:9px;padding:11px;
+}
+select,input{
+  color:var(--text);background:var(--panel);
+  border:1px solid var(--border);width:100%
+}
+button{
+  background:var(--blue);color:white;border:0;
+  font-weight:700;cursor:pointer
+}
+.section-head{
+  display:flex;justify-content:space-between;
+  align-items:center;margin:24px 0 12px
+}
+.cards{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px
+}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:15px;min-width:0
+}
+.card .label{font-size:12px;color:var(--muted)}
+.card .value{font-size:23px;font-weight:750;margin-top:10px}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.blue{color:var(--blue)}
+.wide{grid-column:1/-1}
+.bar-wrap{height:9px;background:var(--panel2);border-radius:9px;margin-top:13px;overflow:hidden}
+.bar{height:100%;background:var(--blue);width:0%}
+.trade-row{
+  display:flex;justify-content:space-between;gap:10px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+  font-size:13px
+}
+.trade-row:last-child{border:0}
+.trade-row small{display:block;color:var(--muted);margin-top:5px}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field.full{grid-column:1/-1}
+#tradeForm{display:none;margin-top:15px}
+#tradeForm button{width:100%;margin-top:14px}
+nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#151e29;border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;padding:10px 3px;
+  z-index:5
+}
+nav button{
+  background:none;color:var(--muted);font-size:11px;
+  padding:5px;display:flex;flex-direction:column;gap:5px;
+  align-items:center
+}
+nav button.active{color:var(--blue)}
+nav b{font-size:19px}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:18px}
+@media(min-width:650px){
+  .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">TRA<span>D</span>IRE</div>
+    <div class="sub">TRADING PERFORMANCE JOURNAL</div>
+  </div>
+  <div class="account">PERSONAL ACCOUNT ▾</div>
+</header>
+
+<main>
+  <div class="section-head">
+    <div>
+      <h2>Dashboard</h2>
+      <div class="muted">Your trading performance at a glance</div>
+    </div>
+    <button onclick="toggleForm()">+ Trade</button>
+  </div>
+
+  <section class="cards">
+    <div class="card">
+      <div class="label">Net P/L</div>
+      <div class="value" id="pnl">$0.00</div>
+    </div>
+    <div class="card">
+      <div class="label">Win rate</div>
+      <div class="value blue" id="winrate">0%</div>
+    </div>
+    <div class="card">
+      <div class="label">Total trades</div>
+      <div class="value" id="total">0</div>
+    </div>
+    <div class="card">
+      <div class="label">Winning trades</div>
+      <div class="value positive" id="wins">0</div>
+    </div>
+    <div class="card wide">
+      <div class="label">Trading performance</div>
+      <div class="value" id="performance">No trades recorded</div>
+      <div class="bar-wrap"><div class="bar" id="winbar"></div></div>
+    </div>
+  </section>
+
+  <section id="tradeForm" class="card">
+    <h2>Record a trade</h2>
+    <form onsubmit="addTrade(event)">
+      <div class="form-grid">
+        <div class="field">
+          <label>Instrument</label>
+          <select id="symbol">
+            <option>XAUUSD</option><option>EURUSD</option>
+            <option>GBPUSD</option><option>USDJPY</option>
+            <option>AUDUSD</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Direction</label>
+          <select id="direction"><option>Buy</option><option>Sell</option></select>
+        </div>
+        <div class="field">
+          <label>Net profit / loss ($)</label>
+          <input id="result" type="number" step="0.01" required placeholder="e.g. 25">
+        </div>
+        <div class="field">
+          <label>Strategy</label>
+          <input id="strategy" placeholder="e.g. Break and retest">
+        </div>
+        <div class="field full">
+          <label>Trade notes</label>
+          <input id="notes" placeholder="How did the trade go?">
+        </div>
+      </div>
+      <button type="submit">Save trade</button>
+    </form>
+  </section>
+
+  <div class="section-head">
+    <h2>Recent trades</h2>
+    <span class="muted" id="countLabel">0 records</span>
+  </div>
+  <section class="card" id="tradeList">
+    <div class="empty">No trades yet. Add your first trade to begin.</div>
+  </section>
+
+  <p class="note">TRADIRE records are stored locally in this browser on this device. Export and backup features will be added in a later version. This is an early prototype, not a substitute for broker records.</p>
+</main>
+
+<nav>
+  <button class="active" onclick="showHome(this)"><b>⌂</b>Dashboard</button>
+  <button onclick="toggleForm()"><b>＋</b>Journal</button>
+  <button onclick="showStats()"><b>◷</b>Analytics</button>
+  <button onclick="showInfo()"><b>⚙</b>Settings</button>
+</nav>
+
+<script>
+let trades=[];
+try{trades=JSON.parse(localStorage.getItem("tradireTrades")||"[]")}
+catch(e){trades=[]}
+
+function money(n){
+ return (n<0?"-$":"$")+Math.abs(n).toFixed(2)
+}
+function render(){
+ const total=trades.length;
+ const wins=trades.filter(t=>t.result>0).length;
+ const pnl=trades.reduce((s,t)=>s+t.result,0);
+ const rate=total?Math.round(wins/total*100):0;
+ document.getElementById("pnl").textContent=money(pnl);
+ document.getElementById("pnl").className="value "+(pnl>=0?"positive":"negative");
+ document.getElementById("winrate").textContent=rate+"%";
+ document.getElementById("total").textContent=total;
+ document.getElementById("wins").textContent=wins;
+ document.getElementById("performance").textContent=total?rate+"% winning trades":"No trades recorded";
+ document.getElementById("winbar").style.width=rate+"%";
+ document.getElementById("countLabel").textContent=total+" records";
+ const list=document.getElementById("tradeList");
+ if(!total){
+  list.innerHTML='<div class="empty">No trades yet. Add your first trade to begin.</div>';
+  return;
+ }
+ list.innerHTML="";
+ [...trades].reverse().forEach(t=>{
+  const row=document.createElement("div");
+  row.className="trade-row";
+  const left=document.createElement("div");
+  const title=document.createElement("strong");
+  title.textContent=t.symbol+" · "+t.direction;
+  const small=document.createElement("small");
+  small.textContent=t.date+" · "+(t.strategy||"No strategy");
+  left.append(title,small);
+  const right=document.createElement("strong");
+  right.className=t.result>=0?"positive":"negative";
+  right.textContent=money(t.result);
+  row.append(left,right);
+  list.append(row);
+ });
+}
+function toggleForm(){
+ const form=document.getElementById("tradeForm");
+ form.style.display=form.style.display==="block"?"none":"block";
+ if(form.style.display==="block")form.scrollIntoView({behavior:"smooth"});
+}
+function addTrade(e){
+ e.preventDefault();
+ const result=Number(document.getElementById("result").value);
+ trades.push({
+  symbol:document.getElementById("symbol").value,
+  direction:document.getElementById("direction").value,
+  result,
+  strategy:document.getElementById("strategy").value,
+  notes:document.getElementById("notes").value,
+  date:new Date().toLocaleDateString()
+ });
+ localStorage.setItem("tradireTrades",JSON.stringify(trades));
+ e.target.reset();
+ document.getElementById("tradeForm").style.display="none";
+ render();
+}
+function showHome(){window.scrollTo({top:0,behavior:"smooth"})}
+function showStats(){
+ alert("Analytics: Your win rate and net P/L are shown on the dashboard. More detailed analytics are coming next.");
+}
+function showInfo(){
+ alert("TRADIRE prototype · Data is stored in this browser on this device.");
+}
+render();
+</script>
+</body>
+</html>
