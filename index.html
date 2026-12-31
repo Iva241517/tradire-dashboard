@@ -351,6 +351,24 @@ nav b{font-size:19px}
   <h3>Your Accounts</h3>
   <p class="empty">No accounts added yet.</p>
 </section>
+  <div class="section-head">
+  <h2>Account Performance</h2>
+  <span class="muted">Individual account analytics</span>
+</div>
+
+<section class="card">
+  <div class="field">
+    <label>Select account</label>
+    <select id="performanceAccount">
+      <option value="all">All Accounts</option>
+    </select>
+  </div>
+
+  <p>Total trades: <strong id="accountTotal">0</strong></p>
+  <p>Winning trades: <strong id="accountWins">0</strong></p>
+  <p>Win rate: <strong id="accountWinRate">0%</strong></p>
+  <p>Net profit/loss: <strong id="accountPnl">$0.00</strong></p>
+</section>
 </main>
 
 <nav>
