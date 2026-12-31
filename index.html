@@ -216,6 +216,80 @@ nav b{font-size:19px}
   </section>
 
   <p class="note">TRADIRE records are stored locally in this browser on this device. Export and backup features will be added in a later version. This is an early prototype, not a substitute for broker records.</p>
+<div class="section-head">
+  <h2>Risk Manager</h2>
+  <span class="muted">Position sizing calculator</span>
+</div>
+
+<section class="card" id="riskManager">
+
+  <div class="field">
+    <label>Account balance (USD)</label>
+    <input id="riskBalance" type="number" min="0" step="any" placeholder="10000">
+  </div>
+
+  <div class="field">
+    <label>Risk per trade (%)</label>
+    <input id="riskPercent" type="number" min="0.01" max="100" step="any" value="1">
+  </div>
+
+  <div class="field">
+    <label>Instrument</label>
+    <select id="riskSymbol">
+      <option value="EURUSD">EURUSD</option>
+      <option value="GBPUSD">GBPUSD</option>
+      <option value="USDJPY">USDJPY</option>
+      <option value="AUDUSD">AUDUSD</option>
+      <option value="XAUUSD">XAUUSD - Gold</option>
+      <option value="BTCUSD">BTCUSD - Bitcoin</option>
+      <option value="OTHER">Other</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Entry price</label>
+    <input id="riskEntry" type="number" step="any">
+  </div>
+
+  <div class="field">
+    <label>Stop loss</label>
+    <input id="riskSL" type="number" step="any">
+  </div>
+
+  <div class="field">
+    <label>Take profit</label>
+    <input id="riskTP" type="number" step="any">
+  </div>
+
+  <div class="field">
+    <label>Tick size (broker specification)</label>
+    <input id="tickSize" type="number" step="any" placeholder="Enter tick size">
+  </div>
+
+  <div class="field">
+    <label>Tick value per lot (USD)</label>
+    <input id="tickValue" type="number" step="any" placeholder="Enter tick value">
+  </div>
+
+  <button type="button" onclick="calculateRisk()">
+    Calculate Risk
+  </button>
+
+  <div class="section-head">
+    <h3>Calculation Results</h3>
+  </div>
+
+  <p>Risk amount: <strong id="riskAmount">$0.00</strong></p>
+  <p>Suggested lot size: <strong id="suggestedLots">—</strong></p>
+  <p>Potential reward: <strong id="potentialReward">$0.00</strong></p>
+  <p>Risk-to-reward: <strong id="riskReward">—</strong></p>
+
+  <p class="note">
+    Enter the correct tick size and tick value from your broker.
+    Results are estimates and exclude trading costs.
+  </p>
+
+</section>
 </main>
 
 <nav>
@@ -307,6 +381,60 @@ function showInfo(){
  alert("TRADIRE prototype · Data is stored in this browser on this device.");
 }
 render();
+  function calculateRisk() {
+  const balance = Number(document.getElementById("riskBalance").value);
+  const riskPercent = Number(document.getElementById("riskPercent").value);
+  const entry = Number(document.getElementById("riskEntry").value);
+  const sl = Number(document.getElementById("riskSL").value);
+  const tp = Number(document.getElementById("riskTP").value);
+  const tickSize = Number(document.getElementById("tickSize").value);
+  const tickValue = Number(document.getElementById("tickValue").value);
+
+  const symbol = document.getElementById("riskSymbol").value;
+
+  if (
+    balance <= 0 ||
+    riskPercent <= 0 ||
+    riskPercent > 100 ||
+    entry <= 0 ||
+    sl <= 0 ||
+    tp <= 0 ||
+    tickSize <= 0 ||
+    tickValue <= 0
+  ) {
+    alert("Please enter valid values in all fields.");
+    return;
+  }
+
+  const stopDistance = Math.abs(entry - sl);
+  const targetDistance = Math.abs(tp - entry);
+
+  if (stopDistance === 0 || targetDistance === 0) {
+    alert("Entry, stop loss and take profit must be different.");
+    return;
+  }
+
+  const riskAmount = balance * riskPercent / 100;
+  const ticksAtRisk = stopDistance / tickSize;
+  const riskPerLot = ticksAtRisk * tickValue;
+  const lotSize = riskAmount / riskPerLot;
+
+  const rewardPerLot = (targetDistance / tickSize) * tickValue;
+  const potentialReward = lotSize * rewardPerLot;
+  const rr = targetDistance / stopDistance;
+
+  document.getElementById("riskAmount").textContent =
+    "$" + riskAmount.toFixed(2);
+
+  document.getElementById("suggestedLots").textContent =
+    lotSize.toFixed(4);
+
+  document.getElementById("potentialReward").textContent =
+    "$" + potentialReward.toFixed(2);
+
+  document.getElementById("riskReward").textContent =
+    rr.toFixed(2) + ":1";
+  }
 </script>
 
-</html>
+
