@@ -156,7 +156,6 @@ nav b{font-size:19px}
           <label>Direction</label>
           <select id="direction"><option>Buy</option><option>Sell</option></select>
         </div>
-        <div class="field">
           <div class="field">
             <div class="field">
   <label>Trading account</label>
@@ -538,6 +537,19 @@ function renderAccounts() {
   const list = document.getElementById("accountList");
 
   list.innerHTML = "<h3>Your Accounts</h3>";
+  const accountSelect = document.getElementById("tradeAccount");
+const selectedAccount = accountSelect.value;
+
+accountSelect.innerHTML = '<option value="">Select an account</option>';
+
+accounts.forEach(account => {
+  const option = document.createElement("option");
+  option.value = account.id;
+  option.textContent = account.name + " (" + account.type + ")";
+  accountSelect.appendChild(option);
+});
+
+accountSelect.value = selectedAccount;
 
   if (accounts.length === 0) {
     list.innerHTML += '<p class="empty">No accounts added yet.</p>';
