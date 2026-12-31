@@ -413,6 +413,7 @@ function addTrade(e){
  e.preventDefault();
  const result=Number(document.getElementById("result").value);
  trades.push({
+     accountId:Number(document.getElementById("tradeAccount").value),
   symbol:document.getElementById("symbol").value,
   direction:document.getElementById("direction").value,
   result,
